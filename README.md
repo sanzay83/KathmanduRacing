@@ -1,0 +1,33 @@
+# Kathmandu Racing
+
+[Download the signed Android pilot APK](https://github.com/sanzay83/KathmanduRacing/raw/refs/heads/main/downloads/KathmanduRacing-0.8.apk) · [Android source](android-pilot/)
+
+The repository root contains the Unity 0.7 project. The offline Android 0.8 pilot uses the same geography with a WebView chase renderer.
+
+## Drive the pilot
+
+1. Extract the ZIP and add the **KathmanduRacing** folder to Unity Hub. Choose the folder containing Assets, Packages and ProjectSettings.
+2. Open it with Unity **2022.3.62f1**. Allow the first package restore to finish. The project uses URP 14.0.12. The editor setup creates the mobile pipeline asset and renderer, applies the Android settings and registers the included race scene.
+3. Open **Assets/Scenes/NagPokhari.unity** and press **Play**, then **Start race**. No map download, prefab assignment or Python setup is required for the included course.
+
+Drive the 451 m Nag Pokhari Sadak time trial through the gold markers. Throttle is automatic. Use A/D or the left/right arrow keys for steering. Space or down arrow brakes. R or Recover returns the car to the last checkpoint with a two-second penalty. Separate touch targets support steering and braking together. The finish screen saves your personal best locally and offers another race.
+
+## Build for Android
+
+In Unity Hub, install **Android Build Support**, **Android SDK & NDK Tools** and **OpenJDK** for the same editor. An activated Unity Editor is required. Open **File → Build Settings**, select Android and switch platform. Choose **Kathmandu Racing → Build Android APK**. The build writes **Builds/Android/KathmanduRacing.apk**. Settings target ARM64, Android API 24 or newer, IL2CPP and landscape. Default Unity debug signing is suitable for local installation. Store distribution requires your release signing configuration.
+
+For a command-line build, substitute your installed Unity executable and the extracted project folder:
+    
+    Unity -batchmode -quit -projectPath "/path/to/KathmanduRacing" -buildTarget Android -executeMethod KathmanduBuild.Android -logFile "/absolute/path/android-build.log"
+
+## Verify in Unity
+
+Open **Window → General → Test Runner → PlayMode → Run All**. The included test loads the real scene, checks for road and terrain meshes, checks wheel contact, then applies torque and checks forward movement. The command-line equivalent is:
+
+    Unity -batchmode -projectPath "/path/to/KathmanduRacing" -runTests -testPlatform PlayMode -testResults "/absolute/path/pilot-results.xml" -logFile "/absolute/path/playmode.log"
+
+The first import requires internet access for Unity packages. The bundled course runs offline after import. Use **Kathmandu Racing → Configure project** to restore the pilot build configuration. Further map import and export instructions are in MAP-PIPELINE.md.
+
+## Coverage and assumptions
+
+The Unity pilot uses the v0.6 Kathmandu map and terrain tiles. Its compact four-wheel car is a prototype with WheelCollider suspension, an arcade torque curve and a chase camera. Measured road widths are used where provided. The preview fallback is four metres. Buildings with missing heights use a six-metre preview. The surface model includes structures and vegetation, so local grades can differ from pavement surveys. Rendering and performance on Android need device testing. Credits appear in the game menu and in Data/NOTICE.txt. The earlier browser trial remains available as KathmanduRacing-Trial.html.
