@@ -1,0 +1,27 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+public class PilotTests
+{
+    [UnityTest]
+    public IEnumerator PilotLoadsAndCarRespondsToThrottle()
+    {
+        yield return SceneManager.LoadSceneAsync("NagPokhari");
+        yield return null;
+        var car = Object.FindObjectOfType<PilotCar>();
+        Assert.IsNotNull(car);
+        Assert.AreEqual(4, car.GetComponentsInChildren<WheelCollider>().Length);
+        Assert.IsNotNull(Camera.main);
+        Assert.IsNotEmpty(Object.FindObjectsOfType<RoadSurface>());
+        Assert.IsNotEmpty(Object.FindObjectsOfType<TerrainTile>());
+        for (int i=0; i<50; i++) yield return new WaitForFixedUpdate();
+        Assert.IsTrue(System.Array.Exists(car.GetComponentsInChildren<WheelCollider>(), w => w.isGrounded));
+        Vector3 origin = car.Body.position;
+        car.Driving = true;
+        for (int i=0; i<50; i++) yield return new WaitForFixedUpdate();
+        Assert.Greater(Vector3.Dot(car.Body.position-origin,car.transform.forward),0.3f);
+    }
+}

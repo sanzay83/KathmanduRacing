@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kathmandu Racing · Nag Pokhari</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171e21;color:#fff;font:16px system-ui,sans-serif}canvas{width:100vw;height:100dvh;display:block}header,footer,.panel,.controls{position:fixed}header{top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}b,small{display:block}header b{letter-spacing:.04em}small{color:#b7c7c5}output{background:#111b1eea;padding:8px 12px;border-radius:6px;font-variant-numeric:tabular-nums}button{font:inherit;font-weight:700;color:#fff;background:#233335;border:1px solid #80928c;border-radius:10px;padding:12px 18px;touch-action:none;user-select:none}.controls{bottom:34px;left:12px;right:12px;display:flex;gap:8px}.controls button{min-height:52px}.controls button:last-child{margin-left:auto}.panel{top:50%;left:50%;transform:translate(-50%,-50%);background:#172223f5;width:min(88vw,350px);padding:25px;border:1px solid #566966;border-radius:14px}h1{margin:0;font-size:28px}p{line-height:1.5;color:#d0ddda}.panel button{background:#b3e7b8;color:#16251c}footer{bottom:4px;left:12px;font-size:11px}a{color:#cbd7d5}.active{background:#447653}
+</style>
+<canvas></canvas><header><div><b>Kathmandu Racing</b><small>Nag Pokhari Sadak</small></div><output></output></header>
+<div class="controls"><button data-key="ArrowLeft" aria-label="Steer left">◀</button><button data-key="ArrowRight" aria-label="Steer right">▶</button><button data-key="ArrowDown">Brake</button></div>
+<section class="panel"><h1>Nag Pokhari time trial</h1><p>Follow the mint line through each gate. The car accelerates automatically. Steer with ◀ ▶ and hold Brake for tight turns. On a keyboard use ← → and ↓.</p><button id="start">Start race</button></section>
+<footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></footer>
+<script>
+const map=__MAP__, canvas=document.querySelector('canvas'), g=canvas.getContext('2d');
+const panel=document.querySelector('.panel'), hud=document.querySelector('output'), held=new Set();
+const route=map.route, gates=[route[0]];
+for(let i=1;i<route.length;i++){
+ const a=route[i-1],b=route[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/24);
+ for(let j=1;j<=n;j++)gates.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]);
+}
+let x,z,heading,speed,elapsed,gate,racing,last,offTrack;
+function reset(){
+ [x,z]=route[0]; heading=Math.atan2(route[1][0]-x,route[1][1]-z);
+ speed=elapsed=0;gate=1;racing=false;offTrack=0;held.clear();
+}
+function tick(dt){
+ if(!racing)return;
+ elapsed+=dt;
+ speed=Math.max(0,Math.min(20,speed+(held.has('ArrowDown')?-12:4)*dt));
+ heading+=(Number(held.has('ArrowRight'))-Number(held.has('ArrowLeft')))*Math.min(1.65,speed*.25)*dt;
+ x+=Math.sin(heading)*speed*dt;z+=Math.cos(heading)*speed*dt;
+ const a=gates[gate-1],b=gates[gate],dx=b[0]-a[0],dz=b[1]-a[1];
+ const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));
+ offTrack=Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz);
+ if(offTrack>12){[x,z]=a;heading=Math.atan2(dx,dz);speed=0;elapsed+=2;offTrack=0;}
+ if(Math.hypot(x-b[0],z-b[1])<3.5 && ++gate===gates.length){
+  racing=false;panel.hidden=false;panel.querySelector('h1').textContent='Finish';
+  panel.querySelector('p').textContent='Nag Pokhari Sadak · '+elapsed.toFixed(2)+' seconds';
+  document.querySelector('#start').textContent='Race again';
+ }
+}
+function path(p){g.beginPath();p.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));}
+function draw(){
+ const w=innerWidth,h=canvas.clientHeight,scale=Math.min(w/65,h/90),dpr=Math.min(devicePixelRatio,2);
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+ g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#273330';g.fillRect(0,0,w,h);
+ g.translate(w/2,h/2);g.scale(scale,-scale);g.translate(-x,-z);
+ g.fillStyle='#59615a';for(const p of map.buildings){path(p);g.fill();}
+ g.lineJoin=g.lineCap='round';g.strokeStyle='#87918b';for(const r of map.roads){path(r.p);g.lineWidth=r.w;g.stroke();}
+ path(route);g.strokeStyle='#ade6b8';g.lineWidth=.65;g.stroke();
+ if(gate<gates.length){g.beginPath();g.arc(...gates[gate],2.5,0,Math.PI*2);g.lineWidth=.55;g.strokeStyle='#fff3aa';g.stroke();}
+ g.save();g.translate(x,z);g.rotate(-heading);g.fillStyle='#fc835c';g.fillRect(-1,-2.2,2,4.4);g.fillStyle='#26373c';g.fillRect(-.8,.3,1.6,.8);g.restore();
+ hud.textContent=Math.round(speed*3.6)+' km/h · '+elapsed.toFixed(1)+' s';
+}
+function frame(now){if(last)tick(Math.min(.06,(now-last)/1000));last=now;draw();requestAnimationFrame(frame);}
+document.querySelector('#start').onclick=()=>{reset();panel.hidden=true;racing=true;};
+for(const btn of document.querySelectorAll('[data-key]')){
+ btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);held.add(btn.dataset.key);btn.classList.add('active');};
+ btn.onlostpointercapture=()=>{held.delete(btn.dataset.key);btn.classList.remove('active');};
+}
+onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();held.add(e.key);}};
+onkeyup=e=>held.delete(e.key);onblur=()=>held.clear();
+reset();requestAnimationFrame(frame);
+</script></html>

@@ -1,0 +1,17 @@
+Kathmandu Racing v0.6 pilot
+
+Road and building database, including derived map tiles and embedded plan view:
+© OpenStreetMap contributors, Open Database License 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Source XML is included. Request:
+https://api.openstreetmap.org/api/0.6/map?bbox=85.320,27.710,85.325,27.714
+OSM returns complete ways, so some geometry extends beyond the requested box.
+Width fallback: 4 m preview. Relations are counted but omitted.
+
+Elevation crop and derived terrain:
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+See COPDEM-30-license.pdf. Source:
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E085_00_DEM/Copernicus_DSM_COG_10_N27_00_E085_00_DEM.tif
+The raster is a surface model that includes buildings and vegetation. Terrain heights use a 1300 m display offset. The 8 m mesh interpolates the source raster.

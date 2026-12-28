@@ -2,7 +2,9 @@
 
 [Download the signed Android pilot APK](https://github.com/sanzay83/KathmanduRacing/raw/refs/heads/main/downloads/KathmanduRacing-0.8.apk) · [Android source](android-pilot/)
 
-The repository root contains the Unity 0.7 project. The offline Android 0.8 pilot uses the same geography with a WebView chase renderer.
+The repository root contains the Unity 0.7 project. The offline Android 0.8 pilot uses the same geography with a WebView chase renderer. The signed APK is the original WebView pilot, not a Unity-built APK. Its SHA-256 is `e56782965fa69ac8daf1e097e3bf84adb6a445b1060c82c01793ea0850d51b8d`. Physical Android and Unity editor testing are still pending.
+
+Geodata and elevation notices are in [Data/NOTICE.txt](Data/NOTICE.txt); source map XML and elevation crop are included. See the included [Copernicus DEM licence](Data/COPDEM-30-license.pdf). © OpenStreetMap contributors (ODbL 1.0); derived terrain produced using Copernicus WorldDEM-30, subject to the included licence.
 
 ## Drive the pilot
 
