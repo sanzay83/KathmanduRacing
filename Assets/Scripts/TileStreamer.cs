@@ -28,7 +28,17 @@ public class TileStreamer : MonoBehaviour {
      }
  }
  manifest=JsonUtility.FromJson<Manifest>(a.text);if(manifest.tileSize<=0){enabled=false;return;}foreach(var t in manifest.tiles)available.Add(new Vector2Int(t.x,t.z));Update();Physics.SyncTransforms();}
- void Update(){var p=transform.InverseTransformPoint(player.position);if(street) street.Stream(p);var c=new Vector2Int(Mathf.FloorToInt(p.x/manifest.tileSize),Mathf.FloorToInt(p.z/manifest.tileSize));if(c==previous)return;previous=c;var wanted=new HashSet<Vector2Int>();for(int x=-radius;x<=radius;x++)for(int z=-radius;z<=radius;z++){var k=c+new Vector2Int(x,z);if(available.Contains(k)){wanted.Add(k);if(!loaded.ContainsKey(k))Load(k);}}foreach(var k in new List<Vector2Int>(loaded.Keys))if(!wanted.Contains(k))Unload(k);}
+ public bool HasGround(Vector3 position)
+ {
+     Vector3 p = transform.InverseTransformPoint(position);
+     return terrain.ContainsKey(new Vector2Int(Mathf.FloorToInt(p.x/manifest.tileSize),
+                                               Mathf.FloorToInt(p.z/manifest.tileSize)));
+ }
+ void Update() => StreamAt(player.position);
+ public void StreamAt(Vector3 position)
+ {
+ if(manifest == null) return;
+ var p=transform.InverseTransformPoint(position);if(street) street.Stream(p);var c=new Vector2Int(Mathf.FloorToInt(p.x/manifest.tileSize),Mathf.FloorToInt(p.z/manifest.tileSize));if(c==previous)return;previous=c;var wanted=new HashSet<Vector2Int>();for(int x=-radius;x<=radius;x++)for(int z=-radius;z<=radius;z++){var k=c+new Vector2Int(x,z);if(available.Contains(k)){wanted.Add(k);if(!loaded.ContainsKey(k))Load(k);}}foreach(var k in new List<Vector2Int>(loaded.Keys))if(!wanted.Contains(k))Unload(k);}
  void Load(Vector2Int k){var a=Resources.Load<TextAsset>($"ValleyTiles/{k.x}_{k.y}");if(!a)return;var m=JsonUtility.FromJson<ValleyMap.Map>(a.text);if(m.requiresElevation && !LoadTerrain(k))return;var keys=new List<string>();if(m.surface != null){
  if(m.surface.vertices != null && m.surface.vertices.Length > 0){
  var obj = new GameObject("Road surface "+k);

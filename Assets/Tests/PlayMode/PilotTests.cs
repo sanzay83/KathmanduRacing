@@ -15,6 +15,8 @@ public class PilotTests
         Assert.IsNotNull(car);
         Assert.AreEqual(4, car.GetComponentsInChildren<WheelCollider>().Length);
         Assert.IsNotNull(Camera.main);
+        Assert.IsNotNull(car.GetComponent<ValleyGT>());
+        Assert.AreEqual(7,car.GetComponentsInChildren<MeshFilter>().Length);
         Assert.IsNotEmpty(Object.FindObjectsOfType<RoadSurface>());
         Assert.IsNotEmpty(Object.FindObjectsOfType<TerrainTile>());
         var street = Object.FindObjectOfType<ShopStreet>();
@@ -42,5 +44,19 @@ public class PilotTests
         car.Driving = true;
         for (int i=0; i<50; i++) yield return new WaitForFixedUpdate();
         Assert.Greater(Vector3.Dot(car.Body.position-origin,car.transform.forward),0.3f);
+        var race = Object.FindObjectOfType<PilotRace>();
+        race.Explore();
+        Assert.IsTrue(race.Exploring);
+        Assert.IsNull(GameObject.Find("Next checkpoint"));
+        Assert.IsNotNull(Resources.Load<Texture2D>("Racing/Roam"));
+        var start = car.Body.position;
+        car.Body.position = start + Vector3.right*35;
+        yield return null;
+        yield return null;
+        Assert.Greater(Vector3.Distance(car.Body.position,start),20);
+        car.Body.position = Vector3.one*5000;
+        yield return null;
+        yield return null;
+        Assert.Less(Vector3.Distance(car.Body.position,start),60);
     }
 }

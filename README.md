@@ -6,6 +6,14 @@ The repository root contains the Unity 0.7 project. The offline Android 0.8 pilo
 
 Geodata and elevation notices are in [Data/NOTICE.txt](Data/NOTICE.txt); source map XML and elevation crop are included. See the included [Copernicus DEM licence](Data/COPDEM-30-license.pdf). © OpenStreetMap contributors (ODbL 1.0); derived terrain produced using Copernicus WorldDEM-30, subject to the included licence.
 
+## Valley GT and open world
+
+Choose **Open world** for untimed driving across the 16 bundled terrain tiles. The Yatra beta 43 Valley GT is the player car in both modes. Tap the north-up map to expand it. Cream roads show mapped streets, dark areas are outside coverage. At the edge the car returns to a saved road position.
+
+Use W or ↑ to accelerate, S or ↓ to reverse, A/D or ←/→ to steer, Space to brake, M to expand the map, R to recover and Esc for the menu. Touch controls are available in landscape. The race uses automatic acceleration. The separate Android 0.8 download predates these Unity features.
+
+The model importer reads the player SUV from Yatra's models26.js. Run `python Tools/import_valley_gt.py /path/to/models26.js` to regenerate the packed geometry. After changing the street network, regenerate the minimap with `python Tools/roam_map.py` using Pillow.
+
 ## Drive the pilot
 
 1. Extract the ZIP and add the **KathmanduRacing** folder to Unity Hub. Choose the folder containing Assets, Packages and ProjectSettings.
@@ -32,7 +40,7 @@ The first import requires internet access for Unity packages. The bundled course
 
 ## Coverage and assumptions
 
-The Unity pilot uses the v0.6 Kathmandu map and terrain tiles. Its compact four-wheel car is a prototype with WheelCollider suspension, an arcade torque curve and a chase camera. Measured road widths are used where provided. The preview fallback is four metres. The Unity race uses procedural shopfronts and 6.5–13.5 m preview heights for buildings with missing heights. The surface model includes structures and vegetation, so local grades can differ from pavement surveys. Rendering and performance on Android need device testing. Credits appear in the game menu and in Data/NOTICE.txt. The earlier browser trial remains available as KathmanduRacing-Trial.html.
+The Unity pilot uses the v0.6 Kathmandu map and terrain tiles. Its Valley GT is a prototype with WheelCollider suspension, an arcade torque curve and a chase camera. Measured road widths are used where provided. The preview fallback is four metres. The Unity race uses procedural shopfronts and 6.5–13.5 m preview heights for buildings with missing heights. The surface model includes structures and vegetation, so local grades can differ from pavement surveys. Rendering and performance on Android need device testing. Credits appear in the game menu and in Data/NOTICE.txt. The earlier browser trial remains available as KathmanduRacing-Trial.html.
 
 ## Procedural street
 

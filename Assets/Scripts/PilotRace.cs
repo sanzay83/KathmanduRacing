@@ -4,8 +4,17 @@ using UnityEngine;
 public sealed class PilotRace : MonoBehaviour
 {
     [Serializable] class Route { public ValleyMap.Point[] points; }
-    enum Phase { Ready, Racing, Finished }
+    enum Phase { Ready, Racing, Exploring, Finished }
     Phase phase;
+    TileStreamer tiles;
+    Texture2D map;
+    Vector3 safePoint, safeForward;
+    float messageUntil;
+    bool expanded;
+    public bool Exploring => phase == Phase.Exploring;
+    Rect Gas => new Rect(Width-125,Height-83,105,62);
+    Rect Reverse => new Rect(Width-340,Height-83,80,62);
+    Rect RoamBrake => new Rect(Width-250,Height-83,115,62);
     PilotCar car;
     Camera chase;
     Transform beacon;
@@ -32,13 +41,14 @@ public sealed class PilotRace : MonoBehaviour
         creditText = Resources.Load<TextAsset>("Racing/Credits").text;
         best = PlayerPrefs.GetFloat("NagPokhariBest", 0);
         car = new GameObject("Pilot car").AddComponent<PilotCar>();
-        car.Assemble(Mat("Paint"), Mat("Glass"), Mat("Rubber"));
+        car.Assemble();
+        map = Resources.Load<Texture2D>("Racing/Roam");
         var template = new GameObject("Building renderer").AddComponent<ValleyMap>();
         template.enabled = false;
         template.roadMaterial = Mat("Asphalt");
         template.footprintMaterial = Mat("Brick");
         template.previewUnknownHeights = true;
-        var tiles = new GameObject("Kathmandu map").AddComponent<TileStreamer>();
+        tiles = new GameObject("Kathmandu map").AddComponent<TileStreamer>();
         tiles.rendererPrefab = template;
         tiles.player = car.transform;
         tiles.proceduralShops = true;
@@ -72,7 +82,11 @@ public sealed class PilotRace : MonoBehaviour
         elapsed = 0;
         phase = Phase.Ready;
         car.Driving = false;
+        car.Throttle = 1;
+        expanded = false;
+        messageUntil = 0;
         PlaceAtLastGate();
+        tiles.StreamAt(car.Body.position);
         beacon.gameObject.SetActive(true);
         MoveBeacon();
     }
@@ -93,12 +107,50 @@ public sealed class PilotRace : MonoBehaviour
 
     bool Contains(Rect rect, Vector2 point) => rect.Contains(new Vector2(point.x, Screen.height-point.y)/Scale);
 
+    public void Explore()
+    {
+        ResetRace();
+        phase = Phase.Exploring;
+        beacon.gameObject.SetActive(false);
+        safePoint = route[0].V;
+        safeForward = route[1].V-safePoint;
+        car.Driving = true;
+        car.Throttle = 0;
+    }
+
+    void UpdateRoam()
+    {
+        bool gas = Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || Pressed(Gas);
+        bool reverse = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) || Pressed(Reverse);
+        car.Braking = Input.GetKey(KeyCode.Space) || Pressed(RoamBrake);
+        car.Throttle = (gas ? 1 : 0) - (reverse ? 1 : 0);
+        Vector3 p = car.Body.position;
+        Vector3 lead = Vector3.ClampMagnitude(car.Body.velocity*.35f,8f);
+        if (!tiles.HasGround(p) || !tiles.HasGround(p+lead) || p.y < -100)
+        {
+            Recover();
+            messageUntil = Time.time+2.5f;
+            return;
+        }
+        if (Input.GetKeyDown(KeyCode.R)) { Recover(); return; }
+        if (Input.GetKeyDown(KeyCode.M)) expanded = !expanded;
+        if ((p-safePoint).sqrMagnitude > 100 && car.transform.up.y > .85f &&
+            Physics.Raycast(p+Vector3.up*1.5f,Vector3.down,out var hit,4f,1 << 0)
+            && hit.collider.GetComponent<RoadSurface>())
+        {
+            safePoint = hit.point;
+            safeForward = car.transform.forward;
+        }
+    }
+
     void Update()
     {
-        if (phase != Phase.Racing) return;
+        if (phase != Phase.Racing && !Exploring) return;
+        if (Input.GetKeyDown(KeyCode.Escape)) { ResetRace(); return; }
         bool left = Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A) || Pressed(Left);
         bool right = Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D) || Pressed(Right);
         car.Steering = (right ? 1 : 0) - (left ? 1 : 0);
+        if (Exploring) { UpdateRoam(); return; }
         car.Braking = Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.Space) || Pressed(Brake);
         elapsed += Time.deltaTime;
         var position = car.Body.position;
@@ -124,27 +176,67 @@ public sealed class PilotRace : MonoBehaviour
         }
     }
 
-    void Recover() { PlaceAtLastGate(); elapsed += 2; }
+    void Recover()
+    {
+        if (Exploring)
+        {
+            car.Place(safePoint,safeForward);
+            car.Throttle = 0;
+        }
+        else { PlaceAtLastGate(); elapsed += 2; }
+        tiles.StreamAt(car.Body.position);
+        UpdateCamera(1);
+    }
+
+    void RoamHud()
+    {
+        float w = expanded ? (Height-120)*.8f : 128;
+        Rect rect = new Rect(16,10,w,w*1.25f);
+        GUI.DrawTexture(rect,map);
+        Vector3 p = car.Body.position;
+        Vector2 pin = new Vector2(rect.x+(p.x+512)*w/1024,rect.y+(256-p.z)*w/1024);
+        var saved = GUI.matrix;
+        GUIUtility.RotateAroundPivot(car.transform.eulerAngles.y,pin);
+        GUI.color = new Color(1,.43f,.16f);
+        GUI.DrawTexture(new Rect(pin.x-6,pin.y-6,12,12),Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        GUI.DrawTexture(new Rect(pin.x-2,pin.y-11,4,8),Texture2D.whiteTexture);
+        GUI.matrix = saved;
+        if (GUI.Button(rect,GUIContent.none,GUIStyle.none)) expanded = !expanded;
+        GUI.Box(new Rect(Width/2-115,12,230,38),$"Open world   ·   {car.Body.velocity.magnitude*3.6f:F0} km/h");
+        if (Time.time < messageUntil) GUI.Box(new Rect(Width/2-150,55,300,32),"Map edge reached · Back on the road");
+        GUI.Box(Left,"◀"); GUI.Box(Right,"▶");
+        GUI.Box(Reverse,"REV"); GUI.Box(RoamBrake,"BRAKE"); GUI.Box(Gas,"GAS");
+    }
     void LateUpdate() => UpdateCamera(1-Mathf.Exp(-8*Time.deltaTime));
     void UpdateCamera(float follow)
     {
         var forward = Vector3.ProjectOnPlane(car.transform.forward,Vector3.up).normalized;
-        var target = car.transform.position + Vector3.up;
-        chase.transform.position = Vector3.Lerp(chase.transform.position, target - forward*6 + Vector3.up*2.5f,follow);
+        var target = car.transform.position + Vector3.up*1.35f;
+        var behind = Vector3.Lerp(chase.transform.position, target - forward*7 + Vector3.up*2.9f,follow);
+        if (Physics.Linecast(target,behind,out var obstruction,1 << 0))
+            behind = obstruction.point + obstruction.normal*.35f;
+        chase.transform.position = behind;
         chase.transform.LookAt(target+forward*3);
     }
 
     void OnGUI()
     {
         GUI.matrix = Matrix4x4.Scale(new Vector3(Scale,Scale,1));
+        if (Exploring || phase == Phase.Racing)
+        {
+            if (GUI.Button(new Rect(Width-218,12,98,40),"Menu")) { ResetRace(); return; }
+            if (GUI.Button(new Rect(Width-110,12,96,40),Exploring ? "Recover" : "Recover +2 s")) Recover();
+            if (Exploring) { RoamHud(); return; }
+        }
         GUI.Box(new Rect(12,10,245,54), $"Nag Pokhari Sadak  ·  {elapsed:F1} s\n{car.Body.velocity.magnitude*3.6f:F0} km/h    •    Gate {Mathf.Min(next,route.Length-1)}/{route.Length-1}");
         if (phase == Phase.Racing)
         {
             GUI.Box(Left,"◀"); GUI.Box(Right,"▶"); GUI.Box(Brake,"BRAKE");
-            if (GUI.Button(new Rect(Width-110,12,96,40),"Recover +2 s")) Recover();
+
             return;
         }
-        var panel = new Rect((Width-440)/2,(Height-235)/2,440,235);
+        var panel = new Rect((Width-440)/2,(Height-296)/2,440,296);
         GUILayout.BeginArea(panel,GUI.skin.box);
         if (credits)
         {
@@ -161,6 +253,8 @@ public sealed class PilotRace : MonoBehaviour
             if (best > 0) GUILayout.Label($"Personal best   {best:F2} s");
             if (GUILayout.Button(phase == Phase.Finished ? "Race again" : "Start race",GUILayout.Height(44)))
             { ResetRace(); phase = Phase.Racing; car.Driving = true; }
+            if (GUILayout.Button("Open world  ·  Explore Kathmandu",GUILayout.Height(44))) Explore();
+            GUILayout.Label("Valley GT   •   Gas W   •   Reverse S   •   Brake Space   •   Map M");
             if (GUILayout.Button("Map credits · © OpenStreetMap contributors")) credits = true;
         }
         GUILayout.EndArea();
