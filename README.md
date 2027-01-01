@@ -39,3 +39,9 @@ The Unity pilot uses the v0.6 Kathmandu map and terrain tiles. Its compact four-
 Open NagPokhari and press Play. Frontages are generated from mapped footprints, with stable variation per OSM ID. A road-facing wall on eligible buildings within 26 m of a road gets shop details. These designs and shop uses are estimates. Each occupied 64 m block shares one visual mesh and material. Collision uses only the building shells.
 
 To regenerate the Unity catalogue, download the additional XML extract listed in Data/NOTICE.txt and run `python Tools/plan_shops.py north.osm` with the map pipeline dependencies. The packaged offline Android pilot has a separate renderer.
+
+## Yatra house collection
+
+The Unity Nag Pokhari scene streams 11 house designs from Yatra 4.13.0 beta 43. The mobile meshes and facade atlas come from the three Kathmandu Houses and Nepal Homes collections. Sites.json selects 421 mapped lots where a road-facing model fits. The other 272 footprints use procedural geometry. Model identity and appearance are visual approximations.
+
+The models share a material, texture and four mesh detail levels. To regenerate the resources from the Yatra source, run `python Tools/import_homes.py /path/to/beta5/assets` followed by `python Tools/place_homes.py`. Rerun the placement step after regenerating Frontages.json. Run `python -m unittest discover -s Tools` to verify the data.

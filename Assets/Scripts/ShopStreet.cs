@@ -19,6 +19,7 @@ public sealed class ShopStreet : MonoBehaviour
     readonly Dictionary<Vector2Int,List<Plan>> blocks = new Dictionary<Vector2Int,List<Plan>>();
     readonly Dictionary<Vector2Int,GameObject> visible = new Dictionary<Vector2Int,GameObject>();
     Material shared;
+    YatraHomes homes;
     Vector2Int last = new Vector2Int(int.MinValue,int.MinValue);
 
     static Vector2Int Cell(float x,float z) =>
@@ -27,6 +28,8 @@ public sealed class ShopStreet : MonoBehaviour
     public void Initialize(TextAsset plans, Shader shader)
     {
         shared = new Material(shader);
+        homes = gameObject.AddComponent<YatraHomes>();
+        homes.Initialize();
         foreach (var plan in JsonUtility.FromJson<Catalogue>(plans.text).items)
         {
             var key = Cell(plan.ring[0],plan.ring[1]);
@@ -53,15 +56,16 @@ public sealed class ShopStreet : MonoBehaviour
             }
             else if (near)
             {
-                var batch = new ShopGeometry();
-                foreach (var plan in pair.Value) batch.Build(plan);
-                if (batch.VertexCount == 0) continue;
                 obj = new GameObject("Street "+pair.Key);
                 obj.transform.SetParent(transform,false);
+                visible.Add(pair.Key,obj);
+                var batch = new ShopGeometry();
+                foreach (var plan in pair.Value)
+                    if (!homes.Place(plan.id,obj.transform)) batch.Build(plan);
+                if (batch.VertexCount == 0) continue;
                 obj.AddComponent<MeshFilter>().sharedMesh = batch.Mesh(false);
                 obj.AddComponent<MeshRenderer>().sharedMaterial = shared;
                 obj.AddComponent<MeshCollider>().sharedMesh = batch.Mesh(true);
-                visible.Add(pair.Key,obj);
             }
         }
     }
@@ -70,8 +74,8 @@ public sealed class ShopStreet : MonoBehaviour
     {
         if (!obj) return;
         obj.SetActive(false);
-        Destroy(obj.GetComponent<MeshFilter>().sharedMesh);
-        Destroy(obj.GetComponent<MeshCollider>().sharedMesh);
+        if (obj.TryGetComponent<MeshFilter>(out var filter)) Destroy(filter.sharedMesh);
+        if (obj.TryGetComponent<MeshCollider>(out var collider)) Destroy(collider.sharedMesh);
         Destroy(obj);
     }
 
