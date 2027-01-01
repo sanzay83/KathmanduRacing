@@ -17,6 +17,16 @@ public class PilotTests
         Assert.IsNotNull(Camera.main);
         Assert.IsNotEmpty(Object.FindObjectsOfType<RoadSurface>());
         Assert.IsNotEmpty(Object.FindObjectsOfType<TerrainTile>());
+        var street = Object.FindObjectOfType<ShopStreet>();
+        Assert.IsNotNull(street);
+        var batches = street.GetComponentsInChildren<MeshFilter>();
+        Assert.IsNotEmpty(batches);
+        foreach (var batch in batches)
+        {
+            Assert.AreEqual(1, batch.sharedMesh.subMeshCount);
+            Assert.AreEqual(batch.sharedMesh.vertexCount, batch.sharedMesh.colors32.Length);
+            Assert.Less(batch.GetComponent<MeshCollider>().sharedMesh.vertexCount, batch.sharedMesh.vertexCount);
+        }
         for (int i=0; i<50; i++) yield return new WaitForFixedUpdate();
         Assert.IsTrue(System.Array.Exists(car.GetComponentsInChildren<WheelCollider>(), w => w.isGrounded));
         Vector3 origin = car.Body.position;

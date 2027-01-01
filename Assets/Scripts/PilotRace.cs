@@ -41,6 +41,7 @@ public sealed class PilotRace : MonoBehaviour
         var tiles = new GameObject("Kathmandu map").AddComponent<TileStreamer>();
         tiles.rendererPrefab = template;
         tiles.player = car.transform;
+        tiles.proceduralShops = true;
         tiles.terrainMaterial = Mat("Terrain");
         chase = new GameObject("Chase camera").AddComponent<Camera>();
         chase.tag = "MainCamera";

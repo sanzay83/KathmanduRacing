@@ -15,3 +15,7 @@ The organisations in charge of the Copernicus programme by law or by delegation 
 See COPDEM-30-license.pdf. Source:
 https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_E085_00_DEM/Copernicus_DSM_COG_10_N27_00_E085_00_DEM.tif
 The raster is a surface model that includes buildings and vegetation. Terrain heights use a 1300 m display offset. The 8 m mesh interpolates the source raster.
+
+Additional shop footprints © OpenStreetMap contributors, ODbL 1.0
+https://api.openstreetmap.org/api/0.6/map?bbox=85.3232,27.7139,85.3258,27.7177
+Shop designs, colors, inferred commercial use and untagged heights are procedural.

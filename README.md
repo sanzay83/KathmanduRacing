@@ -32,4 +32,10 @@ The first import requires internet access for Unity packages. The bundled course
 
 ## Coverage and assumptions
 
-The Unity pilot uses the v0.6 Kathmandu map and terrain tiles. Its compact four-wheel car is a prototype with WheelCollider suspension, an arcade torque curve and a chase camera. Measured road widths are used where provided. The preview fallback is four metres. Buildings with missing heights use a six-metre preview. The surface model includes structures and vegetation, so local grades can differ from pavement surveys. Rendering and performance on Android need device testing. Credits appear in the game menu and in Data/NOTICE.txt. The earlier browser trial remains available as KathmanduRacing-Trial.html.
+The Unity pilot uses the v0.6 Kathmandu map and terrain tiles. Its compact four-wheel car is a prototype with WheelCollider suspension, an arcade torque curve and a chase camera. Measured road widths are used where provided. The preview fallback is four metres. The Unity race uses procedural shopfronts and 6.5–13.5 m preview heights for buildings with missing heights. The surface model includes structures and vegetation, so local grades can differ from pavement surveys. Rendering and performance on Android need device testing. Credits appear in the game menu and in Data/NOTICE.txt. The earlier browser trial remains available as KathmanduRacing-Trial.html.
+
+## Procedural street
+
+Open NagPokhari and press Play. Frontages are generated from mapped footprints, with stable variation per OSM ID. A road-facing wall on eligible buildings within 26 m of a road gets shop details. These designs and shop uses are estimates. Each occupied 64 m block shares one visual mesh and material. Collision uses only the building shells.
+
+To regenerate the Unity catalogue, download the additional XML extract listed in Data/NOTICE.txt and run `python Tools/plan_shops.py north.osm` with the map pipeline dependencies. The packaged offline Android pilot has a separate renderer.
