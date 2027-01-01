@@ -1,1 +1,1 @@
-{"name":"Kathmandu.PlayMode","references":["Kathmandu.Racing","UnityEngine.TestRunner"],"optionalUnityReferences":["TestAssemblies"],"defineConstraints":["UNITY_INCLUDE_TESTS"],"autoReferenced":false}
+{"name":"Kathmandu.PlayMode","references":["Kathmandu.Racing"],"optionalUnityReferences":["TestAssemblies"],"defineConstraints":["UNITY_INCLUDE_TESTS"],"autoReferenced":false}
